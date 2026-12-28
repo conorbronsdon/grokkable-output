@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Social preview</title>
+<!-- Both replies are quoted in the README quick demo. -->
+<!-- Render with card.py from https://github.com/conorbronsdon/agent-skills/tree/main/social-preview -->
+<style>
+:root{--bg:#101216;--ink:#f5f4ef;--muted:#a9adb8;--panel:#1a1d24;--accent:#a78bfa;--bad:#ff7a66;--good:#6fdc9a;
+  --sans:Inter,"Segoe UI","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",Consolas,Menlo,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:640px;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans)}
+.foot{font-size:21px;color:var(--muted)}
+body{display:grid;grid-template-columns:520px 1fr;gap:44px;padding:60px 64px}
+.copy{display:flex;flex-direction:column}
+h1{font:700 56px/1.05 var(--mono);letter-spacing:-2px}
+.headline{font-size:39px;line-height:1.22;font-weight:600;margin-top:28px}
+.support{font-size:25px;line-height:1.4;color:var(--muted);margin-top:20px}
+.copy .foot{margin-top:auto}
+
+.panel{align-self:center}
+.x{background:var(--panel);padding:22px 28px;border-radius:4px}
+.x h2{font-size:21px;font-weight:600;color:var(--muted);margin-bottom:10px}
+.old p{font:21px/1.45 var(--mono);color:#b9bdc8}.old b{color:var(--bad);font-weight:700}
+.new{margin-top:16px;border-left:6px solid var(--accent)}
+.new h2{color:var(--accent)}.new p{font-size:26px;line-height:1.36;font-weight:600}
+</style></head><body>
+<div class="copy">
+  <h1>grokkable-output</h1>
+  <p class="headline">Agent replies you understand on the first read</p>
+  <p class="support">Claude Code, Cursor, OpenClaw, Codex</p>
+  <p class="foot">Conor Bronsdon &middot; Chain of Thought</p>
+</div>
+<div class="panel">
+<div class="x old"><h2>Without the skill</h2><p>sandbox host <b>→</b> Avalara 429s <b>→</b> each 429 retried 3x with 2s backoff (up to +6s latency) <b>→</b> tax-svc p99 goes 210ms <b>→</b> 8.4s <b>→</b> blows past payment-orchestrator's 5s downstream timeout <b>→</b> TaxLookupTimeout <b>→</b> checkout-svc catches it as a generic Exception and rethrows as a 500.</p></div>
+<div class="x new"><h2>With the skill</h2><p>The checkout 500s came from tax-svc v2.14.0, which shipped pointing at the Avalara sandbox endpoint instead of prod.</p></div>
+</div>
+</body></html>
