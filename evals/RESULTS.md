@@ -109,8 +109,8 @@ slightly instead: the furthest was 38 words over. Replies over the stated limit:
 | 1 | 35/40 | 30/40 | not run |
 | 2, fresh replies | 66/80 | 68/80 | 57/80 |
 
-The first stage was too small to settle it, so a second used 20 fresh trials per
-cell and required a drop of 20 replies. The plain rule had no effect and the 90%
+The first stage met its bar, but the drop was too small to trust. A second stage
+used 20 fresh trials per cell and required a drop of 20 replies. The plain rule had no effect and the 90%
 version fell short. **Known limit:** when the user sets a word limit, v0.6.0
 usually runs a little over it.
 
