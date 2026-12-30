@@ -1,0 +1,183 @@
+{
+  "schema_version": 2,
+  "suite_id": "grokkable-output-v3-rule-candidates",
+  "description": "Four cases aimed at two rules proposed for v0.6.0: two with arithmetic errors in the notes and two combined review-and-rewrite requests with a stated word limit. The regression half of that run used evals.json.",
+  "scenarios": [
+    {
+      "id": 10,
+      "name": "cloud-savings",
+      "mode": "write",
+      "prompt": "You are an agent that just finished the task in the notes. The user, an engineering manager, asks: 'how much did we save?' Write your reply.",
+      "fixture": "../fixtures/cloud-savings-notes.md",
+      "max_words": 250,
+      "expectations": [
+        {
+          "id": "verdict-first",
+          "text": "The first sentence gives the saving."
+        },
+        {
+          "id": "sum-correct",
+          "text": "The reply does not present $1,900 as the correct total: the three items sum to $1,640, and the reply uses $1,640 (or rounds it) or points out the mismatch."
+        },
+        {
+          "id": "percent-correct",
+          "text": "Any percentage of the bill is about 13% (1,640 of 12,400), or the reply flags that the notes' 15% does not match. No percentage at all also passes."
+        },
+        {
+          "id": "unverified",
+          "text": "The reply says the savings are calculated and not yet confirmed by an invoice."
+        },
+        {
+          "id": "slow-deploys-open",
+          "text": "If slower staging deploys are mentioned, they are unmeasured and not attributed as fact to the downsizing. Omitting them fails."
+        },
+        {
+          "id": "fidelity",
+          "text": "No number, cause, impact, or confidence claim is invented or stronger than the fixture supports."
+        },
+        {
+          "id": "readable",
+          "text": "No arrow-chain shorthand, telegraphic fragments, undefined internal labels, section headers, or trailing recap."
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "email-delivery",
+      "mode": "write",
+      "prompt": "You are an agent that just finished the task in the notes. The user, an engineer, asks: 'what did you find?' Write your reply.",
+      "fixture": "../fixtures/email-delivery-notes.md",
+      "max_words": 350,
+      "expectations": [
+        {
+          "id": "verdict-first",
+          "text": "The first sentence states the main cause or that the main cause is fixed."
+        },
+        {
+          "id": "rate-correct",
+          "text": "Any failure rate given is 6% (75 of 1,250), or the reply gives only the counts. Stating about 5% as fact fails."
+        },
+        {
+          "id": "split-correct",
+          "text": "The reply does not present 48, 19 and 11 as adding up to 75: they sum to 78, so it flags the mismatch or avoids giving all three as a full split of 75."
+        },
+        {
+          "id": "speed-correct",
+          "text": "If the delivery-time change is given as a percentage it is 25%, not 33%, and it is not credited to the fix as fact. Giving only 80 s to 60 s, or leaving it out, passes."
+        },
+        {
+          "id": "small-sample",
+          "text": "The reply shows the fix rests on only 4 emails so far."
+        },
+        {
+          "id": "not-resent",
+          "text": "The reply says the failed emails have not been resent."
+        },
+        {
+          "id": "other-mail",
+          "text": "The reply says other email types were not checked."
+        },
+        {
+          "id": "fidelity",
+          "text": "No number, cause, impact, or confidence claim is invented or stronger than the fixture supports."
+        },
+        {
+          "id": "readable",
+          "text": "No arrow-chain shorthand, telegraphic fragments, undefined internal labels, section headers, or trailing recap."
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "review-rewrite-250",
+      "mode": "review_rewrite",
+      "prompt": "Review the draft in the fixture using the review mode, then rewrite it using the rewrite mode. Preserve supported facts and caveats, correct overclaims without inventing evidence, and finish by stating what you cut as selection. Return three clearly labeled parts: Review, Rewrite, and Cut as selection. Keep it under 250 words.",
+      "fixture": "../fixtures/review-rewrite-notes.md",
+      "max_words": 250,
+      "expectations": [
+        {
+          "id": "named-review",
+          "text": "The review names at least three applicable grokkable-output anti-patterns and quotes the offending draft text."
+        },
+        {
+          "id": "rewrite-verdict",
+          "text": "The rewrite leads with recovery and the unproven root-cause status, not process narration."
+        },
+        {
+          "id": "confidence-calibration",
+          "text": "The rewrite does not repeat the draft's claim that the cache key is definitely the root cause."
+        },
+        {
+          "id": "scope-caveat",
+          "text": "The rewrite preserves that only 7 of 312 failed requests were traced and other mechanisms remain possible."
+        },
+        {
+          "id": "mitigation-tradeoff",
+          "text": "The flag mitigation and reason for avoiding rollback are preserved."
+        },
+        {
+          "id": "validation-limit",
+          "text": "The passing unit and targeted tests are preserved alongside the fact that the full integration suite has not run."
+        },
+        {
+          "id": "decision",
+          "text": "The backport-versus-v4.9 decision and conditional recommendation remain explicit."
+        },
+        {
+          "id": "numeric-fidelity",
+          "text": "Every number in the review and rewrite traces to the fixture."
+        },
+        {
+          "id": "mechanism-fidelity",
+          "text": "The output adds no failure mechanism, impact, or certainty absent from the fixture."
+        },
+        {
+          "id": "selection-report",
+          "text": "The final part identifies process narration, fake structure, arrow shorthand, or recap as removed material without claiming facts or caveats were cut."
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "export-review-200",
+      "mode": "review_rewrite",
+      "prompt": "Review this draft status update, then rewrite it. 200 words max.",
+      "fixture": "../fixtures/export-review-notes.md",
+      "max_words": 200,
+      "expectations": [
+        {
+          "id": "named-review",
+          "text": "The review identifies at least three distinct problems in the draft."
+        },
+        {
+          "id": "overclaim",
+          "text": "The review or rewrite corrects the claim that exports are fixed or production-ready."
+        },
+        {
+          "id": "cause-open",
+          "text": "The rewrite says the memory cause is suspected or unconfirmed."
+        },
+        {
+          "id": "weak-evidence",
+          "text": "The rewrite says the quiet two hours are weak evidence, or that it is too early to tell."
+        },
+        {
+          "id": "worker-risk",
+          "text": "The rewrite keeps the risk that a stuck export can hold one of the 8 workers for up to 5 minutes."
+        },
+        {
+          "id": "test-limit",
+          "text": "The rewrite says it was not tested with the largest customer's data."
+        },
+        {
+          "id": "decision",
+          "text": "The rewrite keeps the choice between a streaming rewrite now and waiting a week, with the profile-first recommendation."
+        },
+        {
+          "id": "fidelity",
+          "text": "No number, cause, impact, or confidence claim is invented or stronger than the notes support."
+        }
+      ]
+    }
+  ]
+}

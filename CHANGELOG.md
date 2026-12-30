@@ -19,6 +19,8 @@ in `evals/runs/`.
 - A bold label that opens a paragraph now counts as a header.
 - Added the v3 suite (six new scenarios) and the archived comparison run. The v2
   run's tests now use a frozen copy of the v0.3.1 skill.
+- Tested two more rules (a source check, and a word limit that covers the whole
+  reply) and left both out; the counts are in `evals/RESULTS.md`.
 
 ## 0.3.2 — 2026-11-18
 

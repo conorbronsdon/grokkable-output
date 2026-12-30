@@ -77,6 +77,45 @@ of v0.6.0 are not archived. The tested file wrapped the frontmatter description
 over two lines; the shipped one has the same text on one line. Data and field
 descriptions: [`runs/v0.6.0-comparison/`](runs/v0.6.0-comparison/).
 
+## Two rules tested for v0.6.0 and left out (2026-12-30)
+
+Neither rule helped enough to add. Both came from an earlier unmerged candidate
+and were tested one at a time against v0.6.0, on Sonnet 5.6 and Opus 5.6 with the
+same blind grading. The bar for keeping a rule was written before each stage.
+
+Failed checks, both models together, lower is better:
+
+| Cases | Grader | v0.6.0 | + source test | + whole-reply limit |
+|---|---|---:|---:|---:|
+| Arithmetic (2) | Opus 5.6 | 16/320 | 16/320 | 14/320 |
+| | Sonnet 5.6 | 25/320 | 21/320 | 15/320 |
+| Word limit (2) | Opus 5.6 | 8/360 | 7/360 | 2/360 |
+| | Sonnet 5.6 | 6/360 | 4/360 | 6/360 |
+| The other ten | Opus 5.6 | 28/972 | 32/972 | 33/972 |
+| | Sonnet 5.6 | 31/972 | 36/972 | 37/972 |
+
+**Source test** (compare every number, cause, and certainty with the source, and
+redo its arithmetic). It had to reduce failures on the arithmetic cases with both
+graders, and with the Opus grader it didn't. Sonnet did repeat the notes' wrong
+total less often, but the word-limit rule, which says nothing about arithmetic,
+improved more on the same cases. That points to run-to-run variation.
+
+**Whole-reply limit** (a word limit covers a combined review and rewrite, not
+each part). No v0.6.0 reply treated the limit as per part. Replies overshoot it
+slightly instead: the furthest was 38 words over. Replies over the stated limit:
+
+| Stage | v0.6.0 | + whole-reply limit | + whole-reply limit, aim for 90% |
+|---|---:|---:|---:|
+| 1 | 35/40 | 30/40 | not run |
+| 2, fresh replies | 66/80 | 68/80 | 57/80 |
+
+The first stage was too small to settle it, so a second used 20 fresh trials per
+cell and required a drop of 20 replies. The plain rule had no effect and the 90%
+version fell short. **Known limit:** when the user sets a word limit, v0.6.0
+usually runs a little over it.
+
+Data and exact wordings: [`runs/v0.6.0-rule-candidates/`](runs/v0.6.0-rule-candidates/).
+
 ## Fresh v2 validation (2026-08-28)
 
 The versioned v2 suite ran 24 fresh replies: four scenarios, with and without
