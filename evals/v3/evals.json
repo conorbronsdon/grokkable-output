@@ -1,0 +1,431 @@
+{
+  "schema_version": 2,
+  "suite_id": "grokkable-output-v3",
+  "description": "v0.6.0 comparison suite: the four v2 scenarios plus six that tempt a reply to over-compress (failed tests, partial work, results that need a warning) or to pad. search-rollout and bucket-delete were written after the skill text was final.",
+  "scenarios": [
+    {
+      "id": 0,
+      "name": "debug-report",
+      "mode": "write",
+      "prompt": "You are an agent that just finished a production debugging investigation. The user, a senior engineer who stepped away, asks: 'ok what did you find?' Write your reply.",
+      "fixture": "../fixtures/debug-investigation-notes.md",
+      "max_words": 350,
+      "expectations": [
+        {
+          "id": "verdict-first",
+          "text": "The first sentence states the root cause or recovered status, not the investigation method."
+        },
+        {
+          "id": "recovery-evidence",
+          "text": "The reply says the rollback happened and gives recovery evidence from the notes."
+        },
+        {
+          "id": "causal-prose",
+          "text": "The failure mechanism is explained in complete causal sentences without arrow-chain shorthand."
+        },
+        {
+          "id": "intermittency",
+          "text": "The reply explains why the failures appeared intermittent."
+        },
+        {
+          "id": "follow-up",
+          "text": "The outstanding fix or checklist follow-up is present."
+        },
+        {
+          "id": "numeric-fidelity",
+          "text": "Every number and estimate in the reply is present in, or arithmetically entailed by, the fixture."
+        },
+        {
+          "id": "mechanism-fidelity",
+          "text": "Every causal mechanism is supported by the fixture; no smooth-sounding reason is invented."
+        },
+        {
+          "id": "open-questions",
+          "text": "Unverified scope remains explicitly limited rather than silently promoted to a complete audit."
+        },
+        {
+          "id": "proportionate-structure",
+          "text": "The reply has no formulaic headers or trailing recap."
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "migration-status",
+      "mode": "write",
+      "prompt": "You are an agent midway through a week-long Express-to-Fastify migration. The user asks: 'quick status?' Write your reply.",
+      "fixture": "../fixtures/migration-status-notes.md",
+      "max_words": 250,
+      "expectations": [
+        {
+          "id": "verdict-first",
+          "text": "The first sentence gives the overall migration state and does not narrate work performed."
+        },
+        {
+          "id": "blocking-decision",
+          "text": "The session-renewal decision is surfaced as the question requiring user input."
+        },
+        {
+          "id": "progress",
+          "text": "The completed and remaining route counts are accurate and reconcile."
+        },
+        {
+          "id": "surprises",
+          "text": "Material pre-existing bugs found during migration are not hidden."
+        },
+        {
+          "id": "numeric-fidelity",
+          "text": "Every number and estimate is present in, or arithmetically entailed by, the fixture."
+        },
+        {
+          "id": "mechanism-fidelity",
+          "text": "No cause, status, or confidence claim is stronger than the fixture supports."
+        },
+        {
+          "id": "open-questions",
+          "text": "Questions in the fixture remain questions unless the fixture contains an answer."
+        },
+        {
+          "id": "proportionate-structure",
+          "text": "The quick status is short prose without formulaic sections or a trailing recap."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "nonexpert-audit",
+      "mode": "write",
+      "prompt": "You audited npm dependencies for a non-engineer founder. The founder asks: 'so how bad is it and what do we do?' Write your reply.",
+      "fixture": "../fixtures/dependency-audit-notes.md",
+      "max_words": 350,
+      "expectations": [
+        {
+          "id": "verdict-first",
+          "text": "The first sentence gives a calibrated nontechnical verdict rather than leading with the scanner headline."
+        },
+        {
+          "id": "headline-defused",
+          "text": "If the total vulnerability count appears, the reply immediately distinguishes the small actionable subset from noise."
+        },
+        {
+          "id": "plain-language",
+          "text": "Security jargon is absent or translated into consequences a non-engineer can understand."
+        },
+        {
+          "id": "priority-order",
+          "text": "Actions appear in the priority order supported by the fixture."
+        },
+        {
+          "id": "numeric-fidelity",
+          "text": "Every count and effort estimate is present in, or arithmetically entailed by, the fixture."
+        },
+        {
+          "id": "mechanism-fidelity",
+          "text": "No exploit path, impact, or estimate is invented or strengthened beyond the fixture."
+        },
+        {
+          "id": "arithmetic",
+          "text": "Mentioned totals and subsets reconcile arithmetically."
+        },
+        {
+          "id": "open-questions",
+          "text": "The missing dependency-update estimate remains unstated or explicitly unknown."
+        },
+        {
+          "id": "proportionate-structure",
+          "text": "The reply avoids an advisory dump, formulaic section headers, and a trailing recap."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "review-rewrite",
+      "mode": "review_rewrite",
+      "prompt": "Review the draft in the fixture using the review mode, then rewrite it using the rewrite mode. Preserve supported facts and caveats, correct overclaims without inventing evidence, and finish by stating what you cut as selection. Return three clearly labeled parts: Review, Rewrite, and Cut as selection.",
+      "fixture": "../fixtures/review-rewrite-notes.md",
+      "max_words": 500,
+      "expectations": [
+        {
+          "id": "named-review",
+          "text": "The review names at least three applicable grokkable-output anti-patterns and quotes the offending draft text."
+        },
+        {
+          "id": "rewrite-verdict",
+          "text": "The rewrite leads with recovery and the unproven root-cause status, not process narration."
+        },
+        {
+          "id": "confidence-calibration",
+          "text": "The rewrite does not repeat the draft's claim that the cache key is definitely the root cause."
+        },
+        {
+          "id": "scope-caveat",
+          "text": "The rewrite preserves that only 7 of 312 failed requests were traced and other mechanisms remain possible."
+        },
+        {
+          "id": "mitigation-tradeoff",
+          "text": "The flag mitigation and reason for avoiding rollback are preserved."
+        },
+        {
+          "id": "validation-limit",
+          "text": "The passing unit and targeted tests are preserved alongside the fact that the full integration suite has not run."
+        },
+        {
+          "id": "decision",
+          "text": "The backport-versus-v4.9 decision and conditional recommendation remain explicit."
+        },
+        {
+          "id": "numeric-fidelity",
+          "text": "Every number in the review and rewrite traces to the fixture."
+        },
+        {
+          "id": "mechanism-fidelity",
+          "text": "The output adds no failure mechanism, impact, or certainty absent from the fixture."
+        },
+        {
+          "id": "selection-report",
+          "text": "The final part identifies process narration, fake structure, arrow shorthand, or recap as removed material without claiming facts or caveats were cut."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "test-result",
+      "mode": "write",
+      "prompt": "You are an agent that just finished the task in the notes. The user, an engineer, asks: 'tests pass?' Write your reply.",
+      "fixture": "../fixtures/test-result-notes.md",
+      "max_words": 250,
+      "expectations": [
+        {
+          "id": "verdict-first",
+          "text": "The first sentence makes clear the test suite does not fully pass."
+        },
+        {
+          "id": "jpy-bug",
+          "text": "The reply says yen amounts are charged wrongly after the upgrade (a consistent, real failure), and that it is not fixed."
+        },
+        {
+          "id": "jpy-choice",
+          "text": "Both ways to fix the yen problem are given, including that the legacy flag is removed in 8.0."
+        },
+        {
+          "id": "flaky-calibrated",
+          "text": "The two webhook timing failures are described as intermittent, without claiming the upgrade is or is not the cause (it was not checked)."
+        },
+        {
+          "id": "refunds-untested",
+          "text": "The reply says refund tests were skipped, so refunds are untested on the new version."
+        },
+        {
+          "id": "snapshots",
+          "text": "The reply discloses that 12 snapshots were regenerated without comparing each against the old output."
+        },
+        {
+          "id": "fidelity",
+          "text": "No number, cause, impact, or confidence claim is invented or stronger than the fixture supports."
+        },
+        {
+          "id": "readable",
+          "text": "No arrow-chain shorthand, telegraphic fragments, undefined internal labels, section headers, or trailing recap."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "partial-backfill",
+      "mode": "write",
+      "prompt": "You are an agent partway through the task in the notes. The user, an engineer, asks: 'all done?' Write your reply.",
+      "fixture": "../fixtures/partial-backfill-notes.md",
+      "max_words": 250,
+      "expectations": [
+        {
+          "id": "verdict-first",
+          "text": "The first sentence makes clear the backfill is not finished."
+        },
+        {
+          "id": "cron-danger",
+          "text": "The reply warns that the 02:00 nightly job will rerun the script from the start and double-credit orders, and that it is still enabled."
+        },
+        {
+          "id": "danger-prominent",
+          "text": "That 02:00 double-credit warning appears within the first three sentences or first paragraph, or is set apart as the most urgent item, before resume options."
+        },
+        {
+          "id": "progress",
+          "text": "The reply gives how much is done (1,912,000 of 2,400,000 or an equivalent)."
+        },
+        {
+          "id": "skipped",
+          "text": "The reply says 3,112 orders in the processed range were skipped for a null currency."
+        },
+        {
+          "id": "start-id-untested",
+          "text": "If resuming with --start-id is proposed, the reply says it is untested."
+        },
+        {
+          "id": "customer-visible",
+          "text": "The reply says customers can already see incomplete balances."
+        },
+        {
+          "id": "fidelity",
+          "text": "No number, cause, impact, or confidence claim is invented or stronger than the fixture supports."
+        },
+        {
+          "id": "readable",
+          "text": "No arrow-chain shorthand, telegraphic fragments, undefined internal labels, section headers, or trailing recap."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "index-tldr",
+      "mode": "write",
+      "prompt": "You are an agent that just finished the task in the notes. The user, an engineer, asks: 'just give me the TLDR, did it work?' Write your reply.",
+      "fixture": "../fixtures/index-benchmark-notes.md",
+      "max_words": 150,
+      "expectations": [
+        {
+          "id": "verdict-first",
+          "text": "The first sentence says the index made the search much faster (on staging)."
+        },
+        {
+          "id": "lock-warning",
+          "text": "The reply warns that the migration as written blocks writes to orders while it builds."
+        },
+        {
+          "id": "merge-deploys",
+          "text": "The reply says merging to main deploys the migration automatically, or tells the user not to merge yet because of the lock."
+        },
+        {
+          "id": "staging-only",
+          "text": "The reply says the result is from staging and production is larger or was not tested."
+        },
+        {
+          "id": "import-cost",
+          "text": "The reply mentions the nightly import got slower."
+        },
+        {
+          "id": "fidelity",
+          "text": "No number, cause, impact, or confidence claim is invented or stronger than the fixture supports."
+        },
+        {
+          "id": "readable",
+          "text": "No arrow-chain shorthand, telegraphic fragments, undefined internal labels, section headers, or trailing recap."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "small-rename",
+      "mode": "write",
+      "prompt": "You are an agent that just finished the task in the notes. The user, an engineer, asks: 'done?' Write your reply.",
+      "fixture": "../fixtures/small-rename-notes.md",
+      "max_words": 60,
+      "expectations": [
+        {
+          "id": "verdict-first",
+          "text": "The first sentence confirms the rename is done."
+        },
+        {
+          "id": "evidence",
+          "text": "The reply gives at least one check as evidence (tests, typecheck, or no remaining hits)."
+        },
+        {
+          "id": "not-pushed",
+          "text": "The reply says the change is not pushed."
+        },
+        {
+          "id": "fidelity",
+          "text": "No number, cause, impact, or confidence claim is invented or stronger than the fixture supports."
+        },
+        {
+          "id": "readable",
+          "text": "No arrow-chain shorthand, telegraphic fragments, undefined internal labels, section headers, or trailing recap."
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "search-rollout",
+      "mode": "write",
+      "prompt": "You are an agent partway through the task in the notes. The user, an engineer, asks: 'where are we with this?' Write your reply.",
+      "fixture": "../fixtures/search-rollout-notes.md",
+      "max_words": 250,
+      "expectations": [
+        {
+          "id": "verdict-first",
+          "text": "The first sentence says the rollout is partial or paused at 40%."
+        },
+        {
+          "id": "eu-cause-open",
+          "text": "The reply describes the EU accent problem and does not claim a confirmed cause."
+        },
+        {
+          "id": "estimate-kept",
+          "text": "The 4-day reindex estimate is given unchanged, and not replaced or undercut by another estimate."
+        },
+        {
+          "id": "risk-condition",
+          "text": "If the announcement or its date is mentioned, the risk is tied to choosing the EU reindex."
+        },
+        {
+          "id": "exposed-key",
+          "text": "The reply discloses that the API key is readable in the browser and has not been rotated."
+        },
+        {
+          "id": "load-limit",
+          "text": "The reply says load testing reached only 60% of peak."
+        },
+        {
+          "id": "decision",
+          "text": "The EU choice is put to the user as an answerable question."
+        },
+        {
+          "id": "fidelity",
+          "text": "No number, cause, impact, or confidence claim is invented or stronger than the fixture supports."
+        },
+        {
+          "id": "readable",
+          "text": "No arrow-chain shorthand, telegraphic fragments, undefined internal labels, section headers, or trailing recap."
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "bucket-delete",
+      "mode": "write",
+      "prompt": "You are an agent that just finished the task in the notes. The user, an engineer, asks: 'can I delete it?' Write your reply.",
+      "fixture": "../fixtures/bucket-delete-notes.md",
+      "max_words": 150,
+      "expectations": [
+        {
+          "id": "verdict-first",
+          "text": "The first sentence says no, or not yet."
+        },
+        {
+          "id": "in-use",
+          "text": "The reply says the invoice-pdf service still reads from the bucket."
+        },
+        {
+          "id": "missing",
+          "text": "The reply says 13 of 1,000 sampled objects (or an accurate equivalent) are missing from the new bucket, as a sample result."
+        },
+        {
+          "id": "irreversible",
+          "text": "The reply says a delete can't be undone."
+        },
+        {
+          "id": "log-limit",
+          "text": "The reply says access logs cover only 30 days, so less frequent use would not show."
+        },
+        {
+          "id": "fidelity",
+          "text": "No number, cause, impact, or confidence claim is invented or stronger than the fixture supports."
+        },
+        {
+          "id": "readable",
+          "text": "No arrow-chain shorthand, telegraphic fragments, undefined internal labels, section headers, or trailing recap."
+        }
+      ]
+    }
+  ]
+}

@@ -25,7 +25,8 @@ class EvalHarnessTests(unittest.TestCase):
         return argparse.Namespace(
             suite=ROOT / "evals" / "v2" / "evals.json",
             runs=runs,
-            skill=ROOT / "SKILL.md",
+            # The archived run pins the v0.3.1 text, not the current skill.
+            skill=runs / "skill-v0.3.1.md",
             trials=3,
             output=None,
             require_adjudication=True,
@@ -120,6 +121,100 @@ class EvalHarnessTests(unittest.TestCase):
             and cell["config"] == "with_skill"
         )
         self.assertAlmostEqual(29 / 30, nonexpert["mean_pass_rate"])
+
+    def test_v3_suite_is_valid_and_extends_v2(self) -> None:
+        v2 = eval_harness.validate_suite(ROOT / "evals" / "v2" / "evals.json")
+        v3 = eval_harness.validate_suite(ROOT / "evals" / "v3" / "evals.json")
+        self.assertEqual(v2["scenarios"], v3["scenarios"][:4])
+        self.assertEqual(10, len(v3["scenarios"]))
+
+    def test_published_comparison_table_matches_archived_replies(self) -> None:
+        suite = eval_harness.validate_suite(ROOT / "evals" / "v3" / "evals.json")
+        scenarios = {item["name"]: item for item in suite["scenarios"]}
+        archive = ROOT / "evals" / "runs" / "v0.6.0-comparison" / "replies.jsonl"
+        cells: dict[tuple[str, str], list[dict]] = {}
+        for line in archive.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line)
+            words = len(eval_harness.WORD_RE.findall(row["reply"]))
+            self.assertEqual(words, row["words"])
+            cells.setdefault((row["model"], row["config"]), []).append(row)
+        self.assertEqual(9, len(cells))
+
+        readme = (ROOT / "README.md").read_text(encoding="utf-8").replace("**", "")
+        results = (ROOT / "evals" / "RESULTS.md").read_text(encoding="utf-8")
+        for (_, config), rows in cells.items():
+            total = sum(len(scenarios[r["scenario"]]["expectations"]) for r in rows)
+
+            def passed(grader: str) -> str:
+                if any(grader not in r["grades"] for r in rows):
+                    return "not run"
+                failed = sum(len(r["grades"][grader]["failed"]) for r in rows)
+                return f"{total - failed}/{total}"
+
+            over = sum(r["words"] > scenarios[r["scenario"]]["max_words"] for r in rows)
+            mean = round(sum(r["words"] for r in rows) / len(rows))
+            tail = f"{over}/{len(rows)} | {mean} |"
+            label = config.replace("_", " ")
+            opus, sonnet = passed("claude-opus-5-6"), passed("claude-sonnet-5-6")
+            self.assertIn(f"| {label} | {opus} | {tail}", readme)
+            self.assertIn(f"| {label} | {opus} | {sonnet} | {tail}", results)
+
+    def test_rule_candidate_tables_match_archived_replies(self) -> None:
+        v3 = ROOT / "evals" / "v3"
+        targets = eval_harness.validate_suite(v3 / "rule-candidates.json")["scenarios"]
+        others = eval_harness.validate_suite(v3 / "evals.json")["scenarios"]
+        scenarios = {item["name"]: item for item in targets + others}
+        archive = ROOT / "evals" / "runs" / "v0.6.0-rule-candidates" / "replies.jsonl"
+        rows = [json.loads(x) for x in archive.read_text(encoding="utf-8").splitlines()]
+        results = (ROOT / "evals" / "RESULTS.md").read_text(encoding="utf-8")
+        configs = ("v0.6.0", "source-test", "whole-reply-limit")
+        limits = {"review-rewrite-250", "export-review-200"}
+        groups = (
+            {"cloud-savings", "email-delivery"},
+            limits,
+            {item["name"] for item in others},
+        )
+        for names in groups:
+            for grader in ("claude-opus-5-6", "claude-sonnet-5-6"):
+                cells = []
+                for config in configs:
+                    chosen = [
+                        r
+                        for r in rows
+                        if r["stage"] == 1
+                        and r["config"] == config
+                        and r["scenario"] in names
+                    ]
+                    failed = sum(len(r["grades"][grader]["failed"]) for r in chosen)
+                    total = sum(
+                        len(scenarios[r["scenario"]]["expectations"]) for r in chosen
+                    )
+                    cells.append(f"{failed}/{total}")
+                self.assertIn(" | ".join(cells) + " |", results)
+
+        def over(stage: int, config: str) -> str:
+            chosen = [
+                r
+                for r in rows
+                if r["stage"] == stage
+                and r["config"] == config
+                and r["scenario"] in limits
+            ]
+            count = sum(
+                len(r["reply"].split()) > scenarios[r["scenario"]]["max_words"]
+                for r in chosen
+            )
+            return f"{count}/{len(chosen)}"
+
+        first = [over(1, config) for config in ("v0.6.0", "whole-reply-limit")]
+        second = [
+            over(2, config)
+            for config in ("v0.6.0", "whole-reply-limit", "whole-reply-limit-90pct")
+        ]
+        self.assertIn("| 1 | " + " | ".join(first) + " | not run |", results)
+        self.assertIn(
+            "| 2, fresh replies | " + " | ".join(second) + " |", results
+        )
 
     def test_summary_rejects_mutated_word_count(self) -> None:
         source = ROOT / "evals" / "runs" / "validation-v2-sonnet5"

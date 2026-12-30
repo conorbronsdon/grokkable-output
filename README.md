@@ -20,6 +20,8 @@ A portable skill ([SKILL.md](SKILL.md)) that changes how an agent writes replies
 git clone https://github.com/conorbronsdon/grokkable-output ~/.claude/skills/grokkable-output
 ```
 
+Then add [one line to your `CLAUDE.md`](#installation) so the agent loads it every time.
+
 What it makes the agent do:
 
 - Answer in the first sentence, then layer detail — you can stop reading anywhere and be correctly informed
@@ -75,7 +77,23 @@ Three modes: `write` (default — compose replies this way), `review` (audit an 
 
 ## Testing
 
-Fresh A/B validation on `claude-sonnet-5` used four scenarios, with and without
+**v0.6.0 (current), on Claude 5.x models.** Ten scenarios, blind-graded against fixed checks, each reply written from the same notes with no skill, with v0.3.1, and with v0.6.0:
+
+| Model | Version | Checks passed | Over the length ceiling | Mean words |
+|---|---|---:|---:|---:|
+| Sonnet 5.6 | no skill | 428/486 | 25/60 | 242 |
+| | v0.3.1 | 463/486 | 12/60 | 230 |
+| | **v0.6.0** | **473/486** | **2/60** | **199** |
+| Opus 5.6 | no skill | 422/486 | 41/60 | 281 |
+| | v0.3.1 | 461/486 | 23/60 | 252 |
+| | **v0.6.0** | **472/486** | **11/60** | **232** |
+| Haiku 5.5 | no skill | 204/243 | 13/30 | 260 |
+| | v0.3.1 | 223/243 | 13/30 | 244 |
+| | **v0.6.0** | **226/243** | **8/30** | **220** |
+
+The graders were also Claude models, eight of the ten scenarios were used while tuning the wording, and a few cells got slightly worse. [`evals/RESULTS.md`](evals/RESULTS.md) lists those and the held-out results.
+
+**v0.3.1 on `claude-sonnet-5` (August 2026).** This earlier A/B validation used four scenarios, with and without
 the skill, across three independent runs per cell (24 replies total). An
 independent free model graded each semantic expectation; fresh Sonnet sessions
 adjudicated disputed grades; deterministic word ceilings were computed by the
@@ -87,8 +105,8 @@ adjusted results matter.
 
 Across the three `write` scenarios, all nine skilled replies met their length
 ceilings. In the combined `review` + `rewrite` scenario, fidelity held but all
-three skilled replies missed the 500-word ceiling (560-715 words), so the result
-does not support proportionality in that mode.
+three skilled replies missed the 500-word ceiling (560-715 words). v0.6.0 shortens that
+mode; none of its 15 replies in the current run went over 500.
 
 Historical corpus:
 
@@ -106,8 +124,7 @@ taught.
 The next experiment is architectural rather than another rule stack: a conservative
 [post-hoc output linter](docs/output-linter.md) detects mechanical failures such as
 arrow chains, oversized blocks, depth offers, and estimates that need source review.
-It is a prototype; `SKILL.md` remains at v0.3.1 while the review/rewrite
-proportionality failure is investigated.
+It is a prototype and `SKILL.md` does not depend on it.
 
 ## Installation
 
@@ -117,7 +134,13 @@ proportionality failure is investigated.
 git clone https://github.com/conorbronsdon/grokkable-output ~/.claude/skills/grokkable-output
 ```
 
-Claude Code loads it automatically when a reply is in scope, and you can invoke it on demand as `/grokkable-output`; no separate command file is needed. Or download just [`SKILL.md`](SKILL.md) and reference it from your `CLAUDE.md`.
+Then add this line to your `CLAUDE.md` (`~/.claude/CLAUDE.md` for every project):
+
+```
+Before writing the final reply for any task where you ran commands, changed files, or investigated something, load the grokkable-output skill and follow it.
+```
+
+Don't skip the line. Without it, Claude Code decides for itself whether to load the skill, and often doesn't: across 20 small tasks per model, Sonnet 5.6 loaded v0.6.0 in 9 and Opus 5.6 in 16. With the line, both loaded it in 8 of 8 (the [held-out tasks](evals/RESULTS.md#does-the-skill-load)). You can also invoke it on demand as `/grokkable-output`. To skip the clone, download just [`SKILL.md`](SKILL.md) and reference it from your `CLAUDE.md`.
 
 **skills.sh:**
 

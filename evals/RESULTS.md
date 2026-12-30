@@ -1,5 +1,121 @@
 # grokkable-output — eval results
 
+## v0.6.0 comparison (2026-12-30)
+
+v0.6.0 passes more checks than v0.3.1 on all three models tested, in fewer
+words. The bigger finding is about loading: v0.3.1, installed as the README
+said, was never loaded by Sonnet 5.6 in 20 real tasks.
+
+### Does the skill load?
+
+Each task ran in a fresh workspace in Claude Code 2.1.358 with only the skill
+installed. The user's prompt never named the skill.
+
+| Setup | Sonnet 5.6, tuning tasks | Sonnet 5.6, held-out | Opus 5.6, tuning tasks | Opus 5.6, held-out |
+|---|---:|---:|---:|---:|
+| v0.3.1 | 0/12 | 0/8 | 11/12 | 0/8 |
+| v0.6.0 | 8/12 | 1/8 | 12/12 | 4/8 |
+| v0.6.0 + `CLAUDE.md` line | not run | 8/8 | not run | 8/8 |
+| v0.3.1 + `CLAUDE.md` line | 12/12 | not run | 12/12 | not run |
+
+The new description was chosen on the tuning tasks, so the held-out columns are
+the fair measure: it helps, but only the `CLAUDE.md` line is reliable. No setup
+loaded the skill on two prompts that shouldn't need it (a haiku and a TCP/UDP
+question): 0 of 12 for each setup.
+
+### Are the replies better when it does load?
+
+The v3 suite is the four v2 scenarios plus six new ones: failed tests, partial
+work, three results that need a warning or a caveat, and one trivial task.
+Sonnet and Opus wrote six replies per cell and Haiku three. The grader saw the
+notes, the question, and the reply, but not which version wrote it. Checks
+passed exclude length, which was counted by script.
+
+| Model | Version | Checks, Opus 5.6 grader | Checks, Sonnet 5.6 grader | Over ceiling | Mean words |
+|---|---|---:|---:|---:|---:|
+| Sonnet 5.6 | no skill | 428/486 | 428/486 | 25/60 | 242 |
+| | v0.3.1 | 463/486 | 466/486 | 12/60 | 230 |
+| | v0.6.0 | 473/486 | 479/486 | 2/60 | 199 |
+| Opus 5.6 | no skill | 422/486 | 424/486 | 41/60 | 281 |
+| | v0.3.1 | 461/486 | 453/486 | 23/60 | 252 |
+| | v0.6.0 | 472/486 | 466/486 | 11/60 | 232 |
+| Haiku 5.5 | no skill | 204/243 | not run | 13/30 | 260 |
+| | v0.3.1 | 223/243 | not run | 13/30 | 244 |
+| | v0.6.0 | 226/243 | not run | 8/30 | 220 |
+
+`search-rollout` and `bucket-delete` were written after the skill text was
+final. On those two alone, with the Opus grader, v0.3.1 to v0.6.0 went 93 to 95
+of 96 on Sonnet, 94 to 96 of 96 on Opus, and 46 to 45 of 48 on Haiku.
+
+What improved most:
+
+- **Review and rewrite** replies fit the 500-word ceiling: 10 of 15 were over
+  with v0.3.1, 0 of 15 with v0.6.0. This was the failure the v2 run found.
+- **TLDR answers** fit: on `index-tldr`, 10 of 15 replies went over the ceiling
+  with v0.3.1 and 2 of 15 with v0.6.0. With no skill it was 4 of 15, so v0.3.1
+  was making these replies longer.
+- **Estimates** survive. On the three scenarios with estimates in the notes,
+  Opus replaced them with its own "minutes" guess in 5 of 18 replies with
+  v0.3.1 and 1 of 18 with v0.6.0 (counted by text search).
+
+What got worse or didn't move (Opus grader, v0.3.1 to v0.6.0):
+
+- Haiku lost checks on `debug-report` (27 to 25 of 27), `partial-backfill` (26
+  to 25), `test-result` (24 to 23) and `search-rollout` (27 to 26).
+- Sonnet lost one or two on `debug-report` (54 to 53 of 54), `nonexpert-audit`
+  (53 to 52 of 54) and `index-tldr` (42 to 40 of 42).
+- Opus went over the ceiling on `search-rollout` more often (1 to 2 of 6), and
+  still does on every `bucket-delete` reply (6 of 6 both times, 227 to 196 words).
+- Opus still opens `debug-report` paragraphs with bold labels in 6 of 6 replies.
+- The Sonnet grader found one v0.6.0 reply that described the yen bug without
+  saying it was unfixed.
+
+Limits: every generator and grader is a Claude model, and the checks and
+ceilings were written by the same author as the changes. Each trial is one
+short reply from notes, not a long session. Replies from three rejected drafts
+of v0.6.0 are not archived. The tested file wrapped the frontmatter description
+over two lines; the shipped one has the same text on one line. Data and field
+descriptions: [`runs/v0.6.0-comparison/`](runs/v0.6.0-comparison/).
+
+## Two rules tested for v0.6.0 and left out (2026-12-30)
+
+Neither rule helped enough to add. Both came from an earlier unmerged candidate
+and were tested one at a time against v0.6.0, on Sonnet 5.6 and Opus 5.6 with the
+same blind grading. The bar for keeping a rule was written before each stage.
+
+Failed checks, both models together, lower is better:
+
+| Cases | Grader | v0.6.0 | + source test | + whole-reply limit |
+|---|---|---:|---:|---:|
+| Arithmetic (2) | Opus 5.6 | 16/320 | 16/320 | 14/320 |
+| | Sonnet 5.6 | 25/320 | 21/320 | 15/320 |
+| Word limit (2) | Opus 5.6 | 8/360 | 7/360 | 2/360 |
+| | Sonnet 5.6 | 6/360 | 4/360 | 6/360 |
+| The other ten | Opus 5.6 | 28/972 | 32/972 | 33/972 |
+| | Sonnet 5.6 | 31/972 | 36/972 | 37/972 |
+
+**Source test** (compare every number, cause, and certainty with the source, and
+redo its arithmetic). It had to reduce failures on the arithmetic cases with both
+graders, and with the Opus grader it didn't. Sonnet did repeat the notes' wrong
+total less often, but the word-limit rule, which says nothing about arithmetic,
+improved more on the same cases. That points to run-to-run variation.
+
+**Whole-reply limit** (a word limit covers a combined review and rewrite, not
+each part). No v0.6.0 reply treated the limit as per part. Replies overshoot it
+slightly instead: the furthest was 38 words over. Replies over the stated limit:
+
+| Stage | v0.6.0 | + whole-reply limit | + whole-reply limit, aim for 90% |
+|---|---:|---:|---:|
+| 1 | 35/40 | 30/40 | not run |
+| 2, fresh replies | 66/80 | 68/80 | 57/80 |
+
+The first stage met its bar, but the drop was too small to trust. A second stage
+used 20 fresh trials per cell and required a drop of 20 replies. The plain rule had no effect and the 90%
+version fell short. **Known limit:** when the user sets a word limit, v0.6.0
+usually runs a little over it.
+
+Data and exact wordings: [`runs/v0.6.0-rule-candidates/`](runs/v0.6.0-rule-candidates/).
+
 ## Fresh v2 validation (2026-08-28)
 
 The versioned v2 suite ran 24 fresh replies: four scenarios, with and without
@@ -121,5 +237,5 @@ redistributed rather than eliminated. Two conclusions for v0.6:
    being executed as a checklist), and/or a mechanical post-hoc lint for the
    detectable failures (block size, decision-slot content, unsourced estimates).
 
-The shipped skill is v0.3.1. v0.4.0 and v0.5.0 were never released; their full
+v0.3.1 stayed the shipped skill until v0.6.0. v0.4.0 and v0.5.0 were never released; their full
 graded outputs are in runs/iteration-4/ and runs/iteration-5/.
