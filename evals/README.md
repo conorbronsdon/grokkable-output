@@ -15,6 +15,9 @@ raw grades remain verbatim; corrections are overlays consumed by the summary.
 The correction direction is deliberately visible: all 11 Claude corrections
 reduce baseline grades, while primary verification reduces one skilled grade.
 
+`v3/` and `runs/v0.6.0-comparison/` hold the comparison of no skill, v0.3.1, and
+v0.6.0 described at the top of `RESULTS.md`.
+
 Ground rules for reading it:
 
 - **Everything under `runs/` is verbatim output** — model replies and grader

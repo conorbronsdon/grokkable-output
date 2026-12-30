@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+`SKILL.md` 0.6.0. The number skips 0.4.0 and 0.5.0, the rejected rounds archived
+in `evals/runs/`.
+
+- Rewrote the skill description so agents load it before the last message of a
+  task. Sonnet 5.6 loaded v0.3.1 in 0 of 20 test tasks and loads this in 9.
+- README: the Claude Code install now includes one `CLAUDE.md` line that loads
+  the skill every time (8 of 8 held-out tasks on Sonnet and on Opus).
+- Reply size: added a tier of about 100 words for TLDR and yes/no questions, and
+  said what to cut first (method, mechanism, fix detail) and what to keep
+  (failures, risks, unchecked limits). Removed the advice to close with "want the
+  full breakdown?", which the output linter flags.
+- Estimates and conditional risks from the source are repeated unchanged.
+- `review` takes one line per problem and `rewrite` reports cuts in a sentence or
+  two. None of 15 review-and-rewrite replies exceeded 500 words, from 10 of 15.
+- A bold label that opens a paragraph now counts as a header.
+- Added the v3 suite (six new scenarios) and the archived comparison run. The v2
+  run's tests now use a frozen copy of the v0.3.1 skill.
+
 ## 0.3.2 — 2026-11-18
 
 Tooling and evidence release. `SKILL.md` is byte-identical to v0.3.1 and keeps

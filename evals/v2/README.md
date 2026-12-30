@@ -27,7 +27,7 @@ Run from the repository root:
 python scripts/eval_harness.py validate --suite evals/v2/evals.json
 python scripts/eval_harness.py run \
   --suite evals/v2/evals.json \
-  --skill SKILL.md \
+  --skill evals/runs/validation-v2-sonnet5/skill-v0.3.1.md \
   --output evals/runs/validation-v2-sonnet5 \
   --trials 3 \
   --model sonnet
@@ -39,15 +39,20 @@ python scripts/eval_harness.py grade \
 python scripts/eval_harness.py adjudicate \
   --suite evals/v2/evals.json \
   --runs evals/runs/validation-v2-sonnet5 \
+  --skill evals/runs/validation-v2-sonnet5/skill-v0.3.1.md \
   --trials 3 \
   --model sonnet
 python scripts/eval_harness.py summarize \
   --suite evals/v2/evals.json \
   --runs evals/runs/validation-v2-sonnet5 \
   --trials 3 \
+  --skill evals/runs/validation-v2-sonnet5/skill-v0.3.1.md \
   --require-adjudication \
   --output evals/runs/validation-v2-sonnet5/summary.json
 ```
+
+The archived run tested v0.3.1, so these commands point at its frozen copy. To
+test the current skill, pass `--skill SKILL.md` and a new output directory.
 
 The harness is resumable and fails closed on partial cells, malformed provider
 JSON, missing or reordered expectation IDs, unverified adjudication overrides,

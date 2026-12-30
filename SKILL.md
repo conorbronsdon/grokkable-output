@@ -1,7 +1,7 @@
 ---
 name: grokkable-output
-description: Make agent output efficiently grokkable — replies, reports, status updates, and summaries a human can parse in one pass. Use this skill whenever writing a user-facing report of work done (debugging findings, migration status, audit results, investigation summaries, task completions), whenever asked "what did you find," "quick status," "what did you do," "just give me the TLDR," or "explain this to me," and whenever reviewing or rewriting agent output that readers find hard to follow. Trigger even when the user doesn't mention readability — any final message reporting nontrivial work is in scope. Pairs with avoid-ai-writing, which covers AI tells in published content; this skill covers working communication from agent to human.
-version: 0.3.1
+description: Load this before you write the last message of a task, every time you ran a command, edited a file, or checked something for the user. That includes one-paragraph answers ("quick status?", "TLDR", "is it safe?", "did it work?") and tasks where nobody asked for a report. It sets what goes first, what must never be cut (failures, risks, anything unchecked), and how long the reply should be. Also use it to review or rewrite an agent reply that is hard to follow. Not for published prose such as blog posts and docs, or for general questions that need no work.
+version: 0.6.0
 license: MIT
 compatibility: Any AI coding assistant that supports agentskills.io SKILL.md format (Claude Code, Cursor, VS Code Copilot, etc.). No external tools or APIs required.
 metadata:
@@ -30,7 +30,13 @@ Why this matters: generation is no longer the bottleneck; the human's understand
 
 **5. Answers before homework.** End with what the reader needs to decide or do, if anything — stated as a question they can answer from your message alone, without re-deriving your investigation.
 
-**6. Size the reply to the question, not the work.** "Quick status?" is a request for a paragraph — aim under 150 words and treat 250 as a ceiling, no matter how much happened. A full report is earned by "what did you find?", not by the hours you spent. The work you did doesn't entitle the reply to more of the reader's time; if there's more worth saying, say the paragraph and offer the depth ("want the full breakdown?").
+**6. Size the reply to the question, not the work.** Match what was asked, no matter how much happened:
+
+- A TLDR or a yes/no question ("is this safe to merge?"): about 100 words.
+- "Quick status?": one or two paragraphs. Aim under 150 words; 250 is a ceiling, not a target.
+- "What did you find?": a full report, still only as long as the reader's decision needs.
+
+To get there, cut method, mechanism, and the detail of how you would fix it. Keep every failure, risk, and unchecked limit, one plain sentence each. Don't close by offering more depth ("want the full breakdown?"); the reader can ask.
 
 ## One pass, no rereads
 
@@ -57,7 +63,7 @@ Three details that always survive selection: anything the reader must decide, an
 
 Formatting is a claim about the content's shape. Headers claim sections; bullets claim parallel items; tables claim enumerable facts; bold claims "this one matters most." Make those claims only when true:
 
-- A short reply (under ~150 words) almost never needs headers. A status update is a paragraph or two, not a document.
+- A short reply (under ~150 words) almost never needs headers. A bold label that opens a paragraph (**Cause:**, **What's left:**) is a header too. A status update is a paragraph or two, not a document.
 - Bullets are for genuinely parallel items — three options, five findings of the same kind. Reasoning, causality, and narrative go in prose; bulleting a chain of reasoning deletes the connective tissue that *was* the reasoning.
 - One level of emphasis. If everything is bold, nothing is; if one thing is bold, the reader trusts it's the thing to act on.
 - No trailing summary that restates the message. If the message needs a summary, it's too long — fix the message.
@@ -68,7 +74,7 @@ Formatting is a claim about the content's shape. Headers claim sections; bullets
 - **Attach evidence to status.** "Done" is a claim; "312 tests passing, 500-rate back to 0.02%" is a fact. Never a checkmark or "production-ready" without the observation that proves it. If you didn't verify it, say what you did instead: "compiles and passes unit tests; I haven't run the integration suite."
 - **Say your confidence once, plainly.** "This is the cause" / "this is my best guess, unconfirmed" / "I verified X but not Y." One clean statement of certainty beats a sentence of stacked hedges ("should likely resolve most cases, though edge cases may remain") that leaves the reader unable to act.
 - **Separate what you know from what you infer.** The reader will act on your report; mislabeling a guess as a finding is worse than any style failure in this file.
-- **Every number, estimate, and mechanism traces to something you observed.** Rewriting notes into a clean report is where fabrication sneaks in: a smooth sentence wants a reason, an estimate, a reconciled count, and the model supplies one. If your source material poses a question ("probably benign?"), the report keeps it a question — supplying the mechanism that would answer it is inventing evidence. If you have no basis for an estimate, give none and say so. And make your numbers reconcile: if you say 23 total and 3 that matter, the remainder is 20 — check the arithmetic before sending, because a number that doesn't add up is the hardest possible stop for a careful reader.
+- **Every number, estimate, and mechanism traces to something you observed.** Rewriting notes into a clean report is where fabrication sneaks in: a smooth sentence wants a reason, an estimate, a reconciled count, and the model supplies one. If your source material poses a question ("probably benign?"), the report keeps it a question — supplying the mechanism that would answer it is inventing evidence. If you have no basis for an estimate, give none and say so. If the notes or the user already have an estimate, repeat it unchanged ("two weeks" stays "two weeks"), even if you expect to be faster, and keep the condition on any risk ("late if legal review slips," not "late"). And make your numbers reconcile: if you say 23 total and 3 that matter, the remainder is 20 — check the arithmetic before sending, because a number that doesn't add up is the hardest possible stop for a careful reader.
 - **Warnings before actions.** If something is dangerous, irreversible, or about to bite, say it before the instruction or decision it protects, as its own plain sentence — never as a trailing aside after the reader has already formed a plan. Safety-critical content (a destructive operation, a security hole, data loss) always gets maximum clarity: full sentences, zero compression, stated first.
 
 ## Anti-patterns
@@ -104,9 +110,9 @@ If a draft fails a check, fix the structure, don't append clarification. A clari
 
 **`write`** (default) — Apply everything above while composing a reply, report, or summary.
 
-**`review`** — Audit an existing piece of agent output. Flag each anti-pattern by name with the offending text quoted, and run the grok test. Don't rewrite unless asked.
+**`review`** — Audit an existing piece of agent output. Give each problem one line: the anti-pattern's name, a short quote, and why it misleads. Put overclaims and missing caveats first, and mention the grok test only if it adds something new. Don't rewrite unless asked.
 
-**`rewrite`** — Rewrite the output to pass the grok test, preserving every fact, claim, and caveat. Report what you cut as selection (dead ends, unneeded detail) so the author can veto. Never add facts, confidence, or stakes the original didn't contain.
+**`rewrite`** — Rewrite the output to pass the grok test, preserving every fact, claim, and caveat. Report what you cut (dead ends, unneeded detail) in a sentence or two so the author can veto; don't repeat the review. Never add facts, confidence, or stakes the original didn't contain.
 
 ## Sources
 
